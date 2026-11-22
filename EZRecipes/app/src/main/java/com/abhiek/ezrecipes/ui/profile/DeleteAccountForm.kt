@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -36,8 +38,8 @@ import com.abhiek.ezrecipes.ui.util.ErrorAlert
 
 @Composable
 fun DeleteAccountForm(profileViewModel: ProfileViewModel, onDismiss: () -> Unit = {}) {
-    var username by remember { mutableStateOf("") }
-    val usernameMatches = username == profileViewModel.chef?.email
+    val username = rememberTextFieldState()
+    val usernameMatches = username.text == profileViewModel.chef?.email
 
     LaunchedEffect(profileViewModel.authState) {
         if (profileViewModel.authState == AuthState.UNAUTHENTICATED) {
@@ -57,10 +59,7 @@ fun DeleteAccountForm(profileViewModel: ProfileViewModel, onDismiss: () -> Unit 
             text = stringResource(R.string.delete_account_sub_header)
         )
         TextField(
-            value = username,
-            onValueChange = {
-                username = it
-            },
+            state = username,
             label = {
                 Text(stringResource(R.string.username_field))
             },

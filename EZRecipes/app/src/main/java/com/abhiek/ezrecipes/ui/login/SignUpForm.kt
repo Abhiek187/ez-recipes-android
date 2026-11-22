@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
@@ -23,7 +25,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.*
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
@@ -51,9 +55,9 @@ fun SignUpForm(
     onLogin: () -> Unit = {},
     onVerifyEmail: (email: String) -> Unit = {}
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var passwordConfirm by remember { mutableStateOf("") }
+    val email = rememberTextFieldState()
+    val password = rememberTextFieldState()
+    val passwordConfirm = rememberTextFieldState()
     var showPassword by remember { mutableStateOf(false) }
 
     // Focus
@@ -62,16 +66,16 @@ fun SignUpForm(
     var passwordConfirmTouched by remember { mutableStateOf(false) }
 
     // Errors
-    val emailEmpty = email.isEmpty()
-    val emailInvalid = !Patterns.EMAIL_ADDRESS.matcher(email).matches()
-    val passwordEmpty = password.isEmpty()
-    val passwordTooShort = password.length < Constants.PASSWORD_MIN_LENGTH
-    val passwordsDoNotMatch = password != passwordConfirm
+    val emailEmpty = email.text.isEmpty()
+    val emailInvalid = !Patterns.EMAIL_ADDRESS.matcher(email.text).matches()
+    val passwordEmpty = password.text.isEmpty()
+    val passwordTooShort = password.text.length < Constants.PASSWORD_MIN_LENGTH
+    val passwordsDoNotMatch = password.text != passwordConfirm.text
 
     LaunchedEffect(profileViewModel.chef) {
         if (profileViewModel.chef?.emailVerified == false) {
             profileViewModel.sendVerificationEmail()
-            onVerifyEmail(email)
+            onVerifyEmail(email.text.toString())
         }
     }
 
@@ -105,10 +109,7 @@ fun SignUpForm(
             }
         }
         TextField(
-            value = email,
-            onValueChange = {
-                email = it
-            },
+            state = email,
             label = {
                 Text(stringResource(R.string.email_field))
             },
@@ -134,11 +135,8 @@ fun SignUpForm(
                     if (it.isFocused) emailTouched = true
                 }
         )
-        TextField(
-            value = password,
-            onValueChange = {
-                password = it
-            },
+        SecureTextField(
+            state = password,
             label = {
                 Text(stringResource(R.string.password_field))
             },
@@ -165,12 +163,13 @@ fun SignUpForm(
                 }
             },
             isError = passwordTouched && (passwordEmpty || passwordTooShort),
-            visualTransformation = if (showPassword) VisualTransformation.None
-                else PasswordVisualTransformation(),
+            textObfuscationMode = if (showPassword) TextObfuscationMode.Visible
+                else TextObfuscationMode.Hidden,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Password,
+                keyboardType = if (showPassword) KeyboardType.PasswordVisible
+                    else KeyboardType.Password,
                 imeAction = ImeAction.Next
             ),
             modifier = Modifier
@@ -179,11 +178,8 @@ fun SignUpForm(
                     if (it.isFocused) passwordTouched = true
                 }
         )
-        TextField(
-            value = passwordConfirm,
-            onValueChange = {
-                passwordConfirm = it
-            },
+        SecureTextField(
+            state = passwordConfirm,
             label = {
                 Text(stringResource(R.string.password_confirm_field))
             },
@@ -210,12 +206,13 @@ fun SignUpForm(
                 }
             },
             isError = passwordConfirmTouched && passwordsDoNotMatch,
-            visualTransformation = if (showPassword) VisualTransformation.None
-                else PasswordVisualTransformation(),
+            textObfuscationMode = if (showPassword) TextObfuscationMode.Visible
+                else TextObfuscationMode.Hidden,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Password,
+                keyboardType = if (showPassword) KeyboardType.PasswordVisible
+                    else KeyboardType.Password,
                 imeAction = ImeAction.Done
             ),
             modifier = Modifier
@@ -235,7 +232,10 @@ fun SignUpForm(
             )
             Button(
                 onClick = {
-                    profileViewModel.createAccount(email, password)
+                    profileViewModel.createAccount(
+                        email.text.toString(),
+                        password.text.toString()
+                    )
                 },
                 enabled = !emailEmpty && !emailInvalid && !passwordEmpty && !passwordTooShort &&
                         !passwordsDoNotMatch && !profileViewModel.isLoading,

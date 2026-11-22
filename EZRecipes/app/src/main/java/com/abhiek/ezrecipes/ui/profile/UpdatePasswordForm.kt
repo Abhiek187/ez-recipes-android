@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -19,7 +21,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.*
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
@@ -40,8 +44,8 @@ import com.abhiek.ezrecipes.utils.Constants
 
 @Composable
 fun UpdatePasswordForm(profileViewModel: ProfileViewModel, onDismiss: () -> Unit = {}) {
-    var password by remember { mutableStateOf("") }
-    var passwordConfirm by remember { mutableStateOf("") }
+    val password = rememberTextFieldState()
+    val passwordConfirm = rememberTextFieldState()
     var showPassword by remember { mutableStateOf(false) }
 
     // Focus
@@ -49,9 +53,9 @@ fun UpdatePasswordForm(profileViewModel: ProfileViewModel, onDismiss: () -> Unit
     var passwordConfirmTouched by remember { mutableStateOf(false) }
 
     // Errors
-    val passwordEmpty = password.isEmpty()
-    val passwordTooShort = password.length < Constants.PASSWORD_MIN_LENGTH
-    val passwordsDoNotMatch = password != passwordConfirm
+    val passwordEmpty = password.text.isEmpty()
+    val passwordTooShort = password.text.length < Constants.PASSWORD_MIN_LENGTH
+    val passwordsDoNotMatch = password.text != passwordConfirm.text
 
     LaunchedEffect(profileViewModel.passwordUpdated) {
         if (profileViewModel.passwordUpdated) {
@@ -63,11 +67,8 @@ fun UpdatePasswordForm(profileViewModel: ProfileViewModel, onDismiss: () -> Unit
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.padding(16.dp)
     ) {
-        TextField(
-            value = password,
-            onValueChange = {
-                password = it
-            },
+        SecureTextField(
+            state = password,
             label = {
                 Text(stringResource(R.string.change_password_field))
             },
@@ -94,12 +95,13 @@ fun UpdatePasswordForm(profileViewModel: ProfileViewModel, onDismiss: () -> Unit
                 }
             },
             isError = passwordTouched && (passwordEmpty || passwordTooShort),
-            visualTransformation = if (showPassword) VisualTransformation.None
-                else PasswordVisualTransformation(),
+            textObfuscationMode = if (showPassword) TextObfuscationMode.Visible
+                else TextObfuscationMode.Hidden,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Password,
+                keyboardType = if (showPassword) KeyboardType.PasswordVisible
+                    else KeyboardType.Password,
                 imeAction = ImeAction.Next
             ),
             modifier = Modifier
@@ -108,11 +110,8 @@ fun UpdatePasswordForm(profileViewModel: ProfileViewModel, onDismiss: () -> Unit
                     if (it.isFocused) passwordTouched = true
                 }
         )
-        TextField(
-            value = passwordConfirm,
-            onValueChange = {
-                passwordConfirm = it
-            },
+        SecureTextField(
+            state = passwordConfirm,
             label = {
                 Text(stringResource(R.string.password_confirm_field))
             },
@@ -139,12 +138,13 @@ fun UpdatePasswordForm(profileViewModel: ProfileViewModel, onDismiss: () -> Unit
                 }
             },
             isError = passwordConfirmTouched && passwordsDoNotMatch,
-            visualTransformation = if (showPassword) VisualTransformation.None
-                else PasswordVisualTransformation(),
+            textObfuscationMode = if (showPassword) TextObfuscationMode.Visible
+                else TextObfuscationMode.Hidden,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Password,
+                keyboardType = if (showPassword) KeyboardType.PasswordVisible
+                    else KeyboardType.Password,
                 imeAction = ImeAction.Done
             ),
             modifier = Modifier
@@ -164,7 +164,7 @@ fun UpdatePasswordForm(profileViewModel: ProfileViewModel, onDismiss: () -> Unit
             )
             Button(
                 onClick = {
-                    profileViewModel.updatePassword(password)
+                    profileViewModel.updatePassword(password.text.toString())
                 },
                 enabled = !passwordEmpty && !passwordTooShort && !passwordsDoNotMatch &&
                         !profileViewModel.isLoading

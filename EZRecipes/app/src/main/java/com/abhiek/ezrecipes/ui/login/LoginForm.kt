@@ -5,6 +5,9 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
@@ -22,7 +25,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.*
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
@@ -57,8 +62,8 @@ fun LoginForm(
     onForgotPassword: () -> Unit = {},
     onVerifyEmail: (email: String) -> Unit = {}
 ) {
-    var username by remember { mutableStateOf(profileViewModel.savedUsername ?: "") }
-    var password by remember { mutableStateOf("") }
+    val username = rememberTextFieldState(profileViewModel.savedUsername ?: "")
+    val password = rememberTextFieldState()
     var showPassword by remember { mutableStateOf(false) }
     var rememberMe by remember { mutableStateOf(false) }
 
@@ -67,8 +72,8 @@ fun LoginForm(
     var passwordTouched by remember { mutableStateOf(false) }
 
     // Errors
-    val usernameEmpty = username.isEmpty()
-    val passwordEmpty = password.isEmpty()
+    val usernameEmpty = username.text.isEmpty()
+    val passwordEmpty = password.text.isEmpty()
 
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -79,7 +84,7 @@ fun LoginForm(
     }
 
     LaunchedEffect(profileViewModel.savedUsername) {
-        profileViewModel.savedUsername?.let { username = it }
+        profileViewModel.savedUsername?.let { username.setTextAndPlaceCursorAtEnd(it) }
     }
 
     LaunchedEffect(profileViewModel.chef) {
@@ -136,10 +141,7 @@ fun LoginForm(
             }
         }
         TextField(
-            value = username,
-            onValueChange = {
-                username = it
-            },
+            state = username,
             label = {
                 Text(stringResource(R.string.username_field))
             },
@@ -163,11 +165,8 @@ fun LoginForm(
                     if (it.isFocused) usernameTouched = true
                 }
         )
-        TextField(
-            value = password,
-            onValueChange = {
-                password = it
-            },
+        SecureTextField(
+            state = password,
             label = {
                 Text(stringResource(R.string.password_field))
             },
@@ -192,12 +191,13 @@ fun LoginForm(
                 }
             },
             isError = passwordTouched && passwordEmpty,
-            visualTransformation = if (showPassword) VisualTransformation.None
-                else PasswordVisualTransformation(),
+            textObfuscationMode = if (showPassword) TextObfuscationMode.Visible
+                else TextObfuscationMode.Hidden,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Password,
+                keyboardType = if (showPassword) KeyboardType.PasswordVisible
+                    else KeyboardType.Password,
                 imeAction = ImeAction.Done
             ),
             modifier = Modifier
@@ -247,7 +247,7 @@ fun LoginForm(
         }
         PasskeyButton(
             text = stringResource(R.string.passkey_sign_in),
-            enabled = username.isNotEmpty(),
+            enabled = username.text.isNotEmpty(),
             onClick = {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
                     Toast.makeText(
@@ -258,10 +258,10 @@ fun LoginForm(
                     return@PasskeyButton
                 }
 
-                profileViewModel.loginWithPasskey(username)
+                profileViewModel.loginWithPasskey(username.text.toString())
             }
         )
-        if (username.isEmpty()) {
+        if (username.text.isEmpty()) {
             Text(
                 text = stringResource(R.string.passkey_hint),
                 style = MaterialTheme.typography.bodyMedium
@@ -278,7 +278,7 @@ fun LoginForm(
             )
             Button(
                 onClick = {
-                    profileViewModel.login(username, password)
+                    profileViewModel.login(username.text.toString(), password.text.toString())
                 },
                 enabled = !usernameEmpty && !passwordEmpty && !profileViewModel.isLoading,
                 modifier = Modifier.testTag("login_dialog_button")

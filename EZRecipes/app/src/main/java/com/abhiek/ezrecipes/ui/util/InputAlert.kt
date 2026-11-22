@@ -1,8 +1,9 @@
 package com.abhiek.ezrecipes.ui.util
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -20,18 +21,15 @@ fun InputAlert(
     onConfirm: (input: String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var input by remember { mutableStateOf(initialInput) }
+    val input = rememberTextFieldState(initialInput)
 
-    val inputEmpty = input.isEmpty()
+    val inputEmpty = input.text.isEmpty()
 
     AlertDialog(
         onDismissRequest = onDismiss,
         text = {
             TextField(
-                value = input,
-                onValueChange = {
-                    input = it
-                },
+                state = input,
                 label = {
                     Text(text = inputLabel)
                 },
@@ -41,7 +39,7 @@ fun InputAlert(
         confirmButton = {
             Button(
                 onClick = {
-                    onConfirm(input)
+                    onConfirm(input.text.toString())
                     onDismiss()
                 },
                 enabled = !inputEmpty

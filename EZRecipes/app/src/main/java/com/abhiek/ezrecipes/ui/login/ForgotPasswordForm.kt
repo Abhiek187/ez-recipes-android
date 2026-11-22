@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -47,11 +48,11 @@ import com.abhiek.ezrecipes.utils.boldAnnotatedString
 fun ForgotPasswordForm(
     profileViewModel: ProfileViewModel
 ) {
-    var email by remember { mutableStateOf("") }
+    val email = rememberTextFieldState()
     var emailTouched by remember { mutableStateOf(false) }
 
-    val emailEmpty = email.isEmpty()
-    val emailInvalid = !Patterns.EMAIL_ADDRESS.matcher(email).matches()
+    val emailEmpty = email.text.isEmpty()
+    val emailInvalid = !Patterns.EMAIL_ADDRESS.matcher(email.text).matches()
 
     LaunchedEffect(Unit) {
         profileViewModel.emailSent = false
@@ -69,10 +70,7 @@ fun ForgotPasswordForm(
                 style = MaterialTheme.typography.headlineSmall
             )
             TextField(
-                value = email,
-                onValueChange = {
-                    email = it
-                },
+                state = email,
                 label = {
                     Text(stringResource(R.string.email_field))
                 },
@@ -107,7 +105,7 @@ fun ForgotPasswordForm(
                 )
                 Button(
                     onClick = {
-                        profileViewModel.resetPassword(email)
+                        profileViewModel.resetPassword(email.text.toString())
                     },
                     enabled = !emailEmpty && !emailInvalid && !profileViewModel.isLoading
                 ) {
@@ -125,9 +123,12 @@ fun ForgotPasswordForm(
         } else {
             Text(
                 text = boldAnnotatedString(
-                    text = stringResource(R.string.forget_password_confirm, email),
+                    text = stringResource(
+                        R.string.forget_password_confirm,
+                        email.text.toString()
+                    ),
                     startIndex = 19,
-                    endIndex = 20 + email.length
+                    endIndex = 20 + email.text.length
                 ),
                 style = MaterialTheme.typography.bodyLarge
             )

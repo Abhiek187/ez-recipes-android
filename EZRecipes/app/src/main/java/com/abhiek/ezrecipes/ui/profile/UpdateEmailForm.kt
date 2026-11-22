@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,11 +41,11 @@ import com.abhiek.ezrecipes.utils.boldAnnotatedString
 
 @Composable
 fun UpdateEmailForm(profileViewModel: ProfileViewModel) {
-    var email by remember { mutableStateOf("") }
+    val email = rememberTextFieldState()
     var emailTouched by remember { mutableStateOf(false) }
 
-    val emailEmpty = email.isEmpty()
-    val emailInvalid = !Patterns.EMAIL_ADDRESS.matcher(email).matches()
+    val emailEmpty = email.text.isEmpty()
+    val emailInvalid = !Patterns.EMAIL_ADDRESS.matcher(email.text).matches()
 
     LaunchedEffect(Unit) {
         profileViewModel.emailSent = false
@@ -56,10 +57,7 @@ fun UpdateEmailForm(profileViewModel: ProfileViewModel) {
     ) {
         if (!profileViewModel.emailSent) {
             TextField(
-                value = email,
-                onValueChange = {
-                    email = it
-                },
+                state = email,
                 label = {
                     Text(stringResource(R.string.change_email_field))
                 },
@@ -94,7 +92,7 @@ fun UpdateEmailForm(profileViewModel: ProfileViewModel) {
                 )
                 Button(
                     onClick = {
-                        profileViewModel.updateEmail(email)
+                        profileViewModel.updateEmail(email.text.toString())
                     },
                     enabled = !emailEmpty && !emailInvalid && !profileViewModel.isLoading
                 ) {
@@ -112,9 +110,12 @@ fun UpdateEmailForm(profileViewModel: ProfileViewModel) {
         } else {
             Text(
                 text = boldAnnotatedString(
-                    text = stringResource(R.string.change_email_confirm, email),
+                    text = stringResource(
+                        R.string.change_email_confirm,
+                        email.text.toString()
+                    ),
                     startIndex = 19,
-                    endIndex = 20 + email.length
+                    endIndex = 20 + email.text.length
                 ),
                 style = MaterialTheme.typography.bodyLarge
             )
