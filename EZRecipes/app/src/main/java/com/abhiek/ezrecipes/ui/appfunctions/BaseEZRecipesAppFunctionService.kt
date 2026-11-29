@@ -166,7 +166,7 @@ abstract class BaseEZRecipesAppFunctionService: AppFunctionService() {
 
         val terms = termsRepository.getTerms()
         val definition = terms.find { term ->
-            term.word.equals(word, ignoreCase = true)
+            term.word.equals(word.trim(), ignoreCase = true)
         }?.definition
 
         if (definition == null) {

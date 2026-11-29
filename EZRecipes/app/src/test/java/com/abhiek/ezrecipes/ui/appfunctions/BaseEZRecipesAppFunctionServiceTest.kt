@@ -243,6 +243,15 @@ internal class BaseEZRecipesAppFunctionServiceTest {
     }
 
     @Test
+    fun getRecipeDefinitionWhitespace() = runTest {
+        // Given a valid word with whitespace
+        // When calling the AppFunction
+        val definition = appFunctionService.getRecipeDefinition(" al dente ")
+        // Then it should return the definition
+        assertEquals(testDefinition, definition)
+    }
+
+    @Test
     fun getRecipeDefinitionBlankWord() = runTest {
         // Given a blank word
         // When calling the AppFunction
