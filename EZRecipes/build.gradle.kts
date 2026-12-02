@@ -4,7 +4,7 @@ plugins {
     val kotlinVersion = "2.4.21"
 
     id("com.android.application") version "9.5.3" apply false
-    id("com.google.devtools.ksp") version "2.3.12" apply false
+    id("com.google.devtools.ksp") version "2.3.14" apply false
     id("org.jetbrains.kotlin.plugin.compose") version kotlinVersion apply false
     kotlin("plugin.serialization") version kotlinVersion apply false
 }
