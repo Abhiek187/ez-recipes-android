@@ -94,7 +94,7 @@ dependencies {
     val serializationVersion = "1.13.0"
     val credentialsVersion = "1.6.0"
     val appFunctionsVersion = "1.0.0"
-    val coilVersion = "3.6.3"
+    val coilVersion = "3.7.0"
     val retrofitVersion = "3.0.0"
     val roomVersion = "2.8.5"
     val googlePlayVersion = "2.0.2"
