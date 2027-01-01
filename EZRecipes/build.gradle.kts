@@ -1,7 +1,7 @@
 // Top-level build file where you can add configuration options common to all subprojects/modules.
 plugins {
     // Kotlin versions: https://kotlinlang.org/docs/releases.html#release-details
-    val kotlinVersion = "2.4.21"
+    val kotlinVersion = "2.5.0"
 
     id("com.android.application") version "9.5.3" apply false
     id("com.google.devtools.ksp") version "2.3.14" apply false
