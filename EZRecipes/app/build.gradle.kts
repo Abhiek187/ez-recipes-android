@@ -86,7 +86,7 @@ java {
 @Suppress("LoginCredentials")
 dependencies {
     // BOM to version: https://developer.android.com/develop/ui/compose/bom/bom-mapping
-    val composeBomVersion = "2026.11.01"
+    val composeBomVersion = "2026.12.00"
     val lifecycleVersion = "2.11.1"
     val activityVersion = "1.13.0"
     val navigationVersion = "1.2.2"
