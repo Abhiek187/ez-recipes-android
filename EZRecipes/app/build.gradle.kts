@@ -86,15 +86,15 @@ java {
 @Suppress("LoginCredentials")
 dependencies {
     // BOM to version: https://developer.android.com/develop/ui/compose/bom/bom-mapping
-    val composeBomVersion = "2026.11.01"
+    val composeBomVersion = "2026.12.00"
     val lifecycleVersion = "2.11.1"
-    val activityVersion = "1.13.0"
+    val activityVersion = "1.13.1"
     val navigationVersion = "1.2.2"
     val coroutineVersion = "1.11.0"
     val serializationVersion = "1.13.0"
     val credentialsVersion = "1.6.0"
     val appFunctionsVersion = "1.0.0"
-    val coilVersion = "3.6.3"
+    val coilVersion = "3.7.0"
     val retrofitVersion = "3.0.0"
     val roomVersion = "2.8.5"
     val googlePlayVersion = "2.0.2"
@@ -102,7 +102,7 @@ dependencies {
     val espressoVersion = "3.7.0"
 
     implementation(platform("androidx.compose:compose-bom:$composeBomVersion"))
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycleVersion")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycleVersion")
@@ -149,7 +149,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter-params")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutineVersion")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
 
     androidTestImplementation(platform("androidx.compose:compose-bom:$composeBomVersion"))
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
